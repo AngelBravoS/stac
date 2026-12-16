@@ -35,7 +35,9 @@ Vector &Vector::operator=(const Vector &otro) {
   return *this;
 }
 
-unsigned int Vector::size() const { return static_cast<unsigned int>(datos.size()); }
+unsigned int Vector::size() const {
+  return static_cast<unsigned int>(datos.size());
+}
 
 void Vector::ordenar() { std::sort(datos.begin(), datos.end()); }
 

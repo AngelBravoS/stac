@@ -14,7 +14,8 @@
 
 Matriz::Matriz() {}
 
-Matriz::Matriz(unsigned int filas, unsigned int cols) : cuadrada(filas == cols) {
+Matriz::Matriz(unsigned int filas, unsigned int cols)
+    : cuadrada(filas == cols) {
   for (unsigned int i = 0; i < filas; ++i)
     datos.push_back(Vector(cols));
 }
@@ -37,7 +38,9 @@ double &Matriz::operator()(unsigned int i, unsigned int j) {
   return datos[i][j];
 }
 
-unsigned int Matriz::RowCount() const { return static_cast<unsigned int>(datos.size()); }
+unsigned int Matriz::RowCount() const {
+  return static_cast<unsigned int>(datos.size());
+}
 
 unsigned int Matriz::ColumnCount() const {
   if (datos.empty())

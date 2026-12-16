@@ -23,49 +23,49 @@
 #define MAS_HPP_INCLUDED
 
 #include "matriz.hpp"
-#include <iostream>
 #include <cmath>
 #include <fstream>
+#include <iostream>
 
 class MAS {
-	public:
-		//======== constructor ========
-		MAS();
-		MAS(Matriz muestra);
-		MAS(unsigned int filas, unsigned int columnas);
-		MAS(bool archivo, unsigned int tamanoVectorDatos, bool datosAgrupados);
-		MAS(bool archivo, unsigned int tamanoVectorDatos, bool datosAgrupados,
-		    unsigned int estimadorSeleccionado);
-		
-		//bool preguntarSiAgrupados();
-		//bool preguntarSiNExiste();
-		void desagruparDesdeTeclado();
-		void desagruparDesdeArchivo();
-		void incorporarXiYXi2();
-		//void crearVector();
-		void setValorN(unsigned int estimadorSeleccionado);
-		//unsigned int getSizeVector();
-		
-		double calcularEstimador();
-		double media();
-		double proporcion();
-		double total();
+public:
+  //======== constructor ========
+  MAS();
+  MAS(Matriz muestra);
+  MAS(unsigned int filas, unsigned int columnas);
+  MAS(bool archivo, unsigned int tamanoVectorDatos, bool datosAgrupados);
+  MAS(bool archivo, unsigned int tamanoVectorDatos, bool datosAgrupados,
+      unsigned int estimadorSeleccionado);
 
-		double varianzaEstimador();
-		double estimadorVarianza();
-		double em();
-		double calculoIC();
-		
+  // bool preguntarSiAgrupados();
+  // bool preguntarSiNExiste();
+  void desagruparDesdeTeclado();
+  void desagruparDesdeArchivo();
+  void incorporarXiYXi2();
+  // void crearVector();
+  void setValorN(unsigned int estimadorSeleccionado);
+  // unsigned int getSizeVector();
+
+  double calcularEstimador();
+  double media();
+  double proporcion();
+  double total();
+
+  double varianzaEstimador();
+  double estimadorVarianza();
+  double em();
+  double calculoIC();
+
 protected:
-		bool agrupados = false;
-		unsigned int estimador;
-		unsigned int N;
-		double mediaDeX, proporcionDeX, totalDeX;
-		double sumatoriaDeX;
-		double sumatoriaCuadradoDeX;
-		double ic;
-		double varianzaDelEstimador;
-		double estimadorDeLaVarianza;
+  bool agrupados = false;
+  unsigned int estimador;
+  unsigned int N;
+  double mediaDeX, proporcionDeX, totalDeX;
+  double sumatoriaDeX;
+  double sumatoriaCuadradoDeX;
+  double ic;
+  double varianzaDelEstimador;
+  double estimadorDeLaVarianza;
 };
 
 #endif // MAS_HPP_INCLUDED

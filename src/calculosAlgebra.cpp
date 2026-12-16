@@ -226,55 +226,144 @@ Matriz inversa(Matriz &m1) {
 }
 
 Matriz gauss(Matriz &m1) {
-  Matriz g = m1;
-  unsigned int filas = g.RowCount();
+  if (!m1.cuadrada)
+    throw std::invalid_argument("Gauss requiere una matriz cuadrada");
 
-  for (unsigned int j = 0; j < filas; j++)
-    for (unsigned int i = j + 1; i < filas; i++) {
-      double temp = (g[j][j] == 0) ? 1 : g[i][j] / g[j][j];
-      for (unsigned int k = 0; k < filas + 1; k++)
-        g[i][k] = g[i][k] - temp * g[j][k];
+  unsigned int n = m1.RowCount();
+  Matriz gauss = m1;
+
+  for (unsigned int j = 0; j < n; ++j) {
+    // Pivotación parcial: buscar el mayor elemento en la columna j
+    unsigned int maxFila = j;
+    for (unsigned int i = j + 1; i < n; ++i) {
+      if (std::abs(gauss[i][j]) > std::abs(gauss[maxFila][j])) {
+        maxFila = i;
+      }
     }
-  return g;
+    if (maxFila != j) {
+      std::swap(gauss[j], gauss[maxFila]);
+    }
+
+    if (std::abs(gauss[j][j]) < 1e-10)
+      throw std::runtime_error("Matriz singular o casi singular");
+
+    for (unsigned int i = j + 1; i < n; ++i) {
+      double factor = gauss[i][j] / gauss[j][j];
+      for (unsigned int k = j; k < n; ++k) {
+        gauss[i][k] -= factor * gauss[j][k];
+      }
+    }
+  }
+  return gauss;
 }
 
 Vector gaussJordan(Matriz &m1) {
-  Matriz g = gauss(m1);
-  unsigned int filas = g.RowCount();
-  Vector soluciones(filas);
+  if (m1.RowCount() + 1 != m1.ColumnCount())
+    throw std::invalid_argument(
+        "GaussJordan requiere una matriz aumentada (n x n+1)");
 
-  for (unsigned int i = filas - 1; i > 0; i--) {
-    double s = 0;
-    for (unsigned int j = i + 1; j < filas; j++)
-      s += g[i][j] * soluciones[j];
-    soluciones[i] = (g[i][filas] - s) / g[i][i];
+  unsigned int n = m1.RowCount();
+  Matriz g = m1;
+
+  // Eliminación hacia adelante con pivotación parcial
+  for (unsigned int j = 0; j < n; ++j) {
+    unsigned int maxFila = j;
+    for (unsigned int i = j + 1; i < n; ++i) {
+      if (std::abs(g[i][j]) > std::abs(g[maxFila][j])) {
+        maxFila = i;
+      }
+    }
+    if (maxFila != j) {
+      std::swap(g[j], g[maxFila]);
+    }
+
+    if (std::abs(g[j][j]) < 1e-10)
+      throw std::runtime_error("Sistema sin solución única");
+
+    for (unsigned int i = j + 1; i < n; ++i) {
+      double factor = g[i][j] / g[j][j];
+      for (unsigned int k = j; k <= n; ++k) {
+        g[i][k] -= factor * g[j][k];
+      }
+    }
+  }
+
+  // Sustitución hacia atrás
+  Vector soluciones(n);
+  for (unsigned int i = n; i-- > 0;) {
+    soluciones[i] = g[i][n];
+    for (unsigned int j = i + 1; j < n; ++j) {
+      soluciones[i] -= g[i][j] * soluciones[j];
+    }
+    soluciones[i] /= g[i][i];
   }
   return soluciones;
 }
 
-Matriz descomposicionLU(Matriz &m1, char LoU) {
-  unsigned int n = m1.RowCount();
-  Matriz L(n, n);
-  Matriz U(n, n);
+void descomposicionDoolittle(Matriz &m1, Matriz &L, Matriz &U) {
+  if (!m1.cuadrada)
+    throw std::invalid_argument(
+        "La descomposición de Doolittle requiere una matriz cuadrada");
 
-  for (unsigned int i = 0; i < n; i++) {
-    for (unsigned int j = 0; j < n; j++) {
+  unsigned int n = m1.RowCount();
+  L = Matriz(n, n);
+  U = Matriz(n, n);
+
+  for (unsigned int i = 0; i < n; ++i) {
+    for (unsigned int j = i; j < n; ++j) {
       double sum = 0;
-      if (i <= j) {
-        for (unsigned int k = 0; k < n; k++)
-          if (k != i)
-            sum += L[i][k] * U[k][j];
-        U[i][j] = m1[i][j] - sum;
-      } else {
-        for (unsigned int k = 0; k < n; k++)
-          if (k != j)
-            sum += L[i][k] * U[k][j];
-        L[i][j] = (m1[i][j] - sum) / U[j][j];
+      for (unsigned int k = 0; k < i; ++k) {
+        sum += L[i][k] * U[k][j];
       }
+      U[i][j] = m1[i][j] - sum;
     }
-    L[i][i] = 1;
+
+    if (std::abs(U[i][i]) < 1e-10)
+      throw std::runtime_error(
+          "La matriz no admite descomposición de Doolittle sin pivotación");
+
+    L[i][i] = 1.0;
+    for (unsigned int j = i + 1; j < n; ++j) {
+      double sum = 0;
+      for (unsigned int k = 0; k < i; ++k) {
+        sum += L[j][k] * U[k][i];
+      }
+      L[j][i] = (m1[j][i] - sum) / U[i][i];
+    }
   }
-  return (LoU == 'L') ? L : U;
+}
+
+void descomposicionCrout(Matriz &m1, Matriz &L, Matriz &U) {
+  if (!m1.cuadrada)
+    throw std::invalid_argument(
+        "La descomposición de Crout requiere una matriz cuadrada");
+
+  unsigned int n = m1.RowCount();
+  L = Matriz(n, n);
+  U = Matriz(n, n);
+
+  for (unsigned int i = 0; i < n; ++i) {
+    for (unsigned int j = i; j < n; ++j) {
+      double sum = 0;
+      for (unsigned int k = 0; k < i; ++k) {
+        sum += L[j][k] * U[k][i];
+      }
+      L[j][i] = m1[j][i] - sum;
+    }
+
+    if (std::abs(L[i][i]) < 1e-10)
+      throw std::runtime_error(
+          "La matriz no admite descomposición de Crout sin pivotación");
+
+    U[i][i] = 1.0;
+    for (unsigned int j = i + 1; j < n; ++j) {
+      double sum = 0;
+      for (unsigned int k = 0; k < i; ++k) {
+        sum += L[i][k] * U[k][j];
+      }
+      U[i][j] = (m1[i][j] - sum) / L[i][i];
+    }
+  }
 }
 
 Matriz descomposicionCholesky(Matriz &m1) {
@@ -283,20 +372,24 @@ Matriz descomposicionCholesky(Matriz &m1) {
         "La descomposición de Cholesky requiere una matriz cuadrada");
 
   unsigned int n = m1.RowCount();
-  Matriz cholesky(n, n);
+  Matriz L(n, n);
 
-  for (unsigned int i = 0; i < n; ++i)
+  for (unsigned int i = 0; i < n; ++i) {
     for (unsigned int j = 0; j <= i; ++j) {
       double sum = 0;
+      for (unsigned int k = 0; k < j; ++k) {
+        sum += L[i][k] * L[j][k];
+      }
+
       if (j == i) {
-        for (unsigned int k = 0; k < j; ++k)
-          sum += cholesky[j][k] * cholesky[j][k];
-        cholesky[j][j] = std::sqrt(m1[j][j] - sum);
+        double val = m1[i][i] - sum;
+        if (val <= 0)
+          throw std::runtime_error("La matriz no es definida positiva");
+        L[i][i] = std::sqrt(val);
       } else {
-        for (unsigned int k = 0; k < j; ++k)
-          sum += cholesky[i][k] * cholesky[j][k];
-        cholesky[i][j] = (m1[i][j] - sum) / cholesky[j][j];
+        L[i][j] = (m1[i][j] - sum) / L[j][j];
       }
     }
-  return cholesky;
+  }
+  return L;
 }

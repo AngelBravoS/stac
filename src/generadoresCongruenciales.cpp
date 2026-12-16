@@ -81,7 +81,8 @@ bool GeneradoresCongruenciales::mEsPotenciaDe2() const {
 }
 
 bool GeneradoresCongruenciales::cumpleTeoremaKnuth() const {
-  return sonCoprimos(b, m) && sonCongruentesFactoresPrimoQ() && esMCongruente4();
+  return sonCoprimos(b, m) && sonCongruentesFactoresPrimoQ() &&
+         esMCongruente4();
 }
 
 void GeneradoresCongruenciales::comprobarPeriodo(char tipoGenerador) {
@@ -98,5 +99,6 @@ void GeneradoresCongruenciales::comprobarPeriodo(char tipoGenerador) {
 }
 
 void GeneradoresCongruenciales::mostrarComprobacionPeriodo() const {
-  std::cout << (periodoMaximo ? "El período SI es máximo.\n" : "El período NO es máximo.\n");
+  std::cout << (periodoMaximo ? "El período SI es máximo.\n"
+                              : "El período NO es máximo.\n");
 }

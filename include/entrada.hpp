@@ -5,7 +5,11 @@
 #include "mas.hpp"
 #include "textosMenus.hpp"
 #include <fstream>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
 #include <cstdlib>
+#include <string>
 
 unsigned int numeroFilas();
 unsigned int numeroColumnas();
@@ -19,16 +23,14 @@ unsigned int preguntarTipoDeMuestreo();
 
 Matriz crearMatriz();
 Matriz crearMatrizVacia();
-Matriz editarMatrizVacia(Matriz &m1);
-//Vector editarVectorVacio(Vector &v1);
+void editarMatrizVacia(Matriz &m1);
 
 bool preguntarDesdeArchivoOTeclado();
 
-void verificarArchivo();
-void leerDesdeArchivo(Matriz &m1);
+Matriz leerDesdeArchivo();
 void leerDesdeArchivo(Vector &v1);
-
 void leerVectorDesdeTeclado(Vector &datos);
+
 void desagruparDesdeTeclado();
 void desagruparDesdeArchivo();
 

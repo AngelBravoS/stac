@@ -34,17 +34,19 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(lista_archivos
     src/main.cpp
     src/cli.cpp
+    src/ui.cpp
     src/entrada.cpp
     src/salida.cpp
     src/textosMenus.cpp
     src/vector.cpp
     src/matriz.cpp
     src/funcMatematicasBasicas.cpp
+    src/muestreoAleatorio.cpp
     src/calculos1Var.cpp
     src/calculos2Var.cpp
     src/calculosNVar.cpp
     src/calculosAlgebra.cpp
-    src/combinatoria.cpp
+    src/calculosMuestreo.cpp
     src/distribucionesDiscretas.cpp
     src/generadoresCongruenciales.cpp
     src/modeloColas.cpp

@@ -127,9 +127,7 @@ double varianzaMuestral(Vector &variable) {
   return difRespecMedia(variable, 2) / (variable.size() - 1);
 }
 
-double desviacionTipica(Vector &variable) {
-  return sqrt(varianza(variable));
-}
+double desviacionTipica(Vector &variable) { return sqrt(varianza(variable)); }
 
 double desviacionTipicaMuestral(Vector &variable) {
   return sqrt(varianzaMuestral(variable));
@@ -162,6 +160,4 @@ double coefApuntFisher(Vector &variable) {
   return (mu / potencia(varianza(variable), 2)) - 3;
 }
 
-double norma(Vector &variable) {
-  return sqrt(sumatoria(variable, 2));
-}
+double norma(Vector &variable) { return sqrt(sumatoria(variable, 2)); }
